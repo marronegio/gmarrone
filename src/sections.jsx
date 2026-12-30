@@ -2,15 +2,20 @@ import React from "react";
 import { clamp, hasFinePointer, lockScroll, onFrame, prefersReducedMotion, scrollToY } from "./lib/scroll.js";
 import { createHeroGL } from "./lib/heroGL.js";
 import { DeviceFrame, crossing, deviceScreens, trackLength } from "./lib/device.jsx";
-import { CLIENTS, DIFFS, FAQS, PAYMENT_TERMS, PLANS, PROJECTS, STATS } from "./lib/offer.js";
-import { ASK_PROPOSAL } from "./lib/lead.js";
+import { CLIENTS, DIFFS, FAQS, PAYMENT_TERMS, PLANS, PROJECTS, STATS, whatsapp } from "./lib/offer.js";
+import { trackContact } from "./lib/meta.js";
 import { Title, Words, useInView } from "./lib/title.jsx";
 
 const { useState, useEffect, useLayoutEffect, useRef } = React;
 
 // ─── Helpers ────────────────────────────────────────────────
-// A contact button: it opens the form in contact.jsx, which leads on to WhatsApp.
-const lead = (source, ask = ASK_PROPOSAL) => ({ "data-lead": source, "data-ask": ask });
+// A contact link: it opens WhatsApp with the message ready. `source` is where on the page it sits.
+const contact = (source, ask = "Quero uma proposta para o meu site.") => ({
+  href: whatsapp(`Oi Giovanne! ${ask}`),
+  target: "_blank",
+  rel: "noopener",
+  onClick: () => trackContact(source),
+});
 
 function CountUp({ to, prefix = "", suffix = "", duration = 1500 }) {
   const [ref, inView] = useInView(0.5);
@@ -212,7 +217,7 @@ export function Nav() {
         </nav>
         <div className="nav-end">
           <span className="status"><i />Disponível</span>
-          <a href="#contato" className="btn btn-line btn-sm">Contato</a>
+          <a className="btn btn-line btn-sm" {...contact("Menu")}>Contato</a>
           <button
             type="button"
             className="nav-toggle"
@@ -276,7 +281,7 @@ export function Hero({ revealed }) {
         </p>
         <div className="hero-actions">
           <a href="#projetos" className="btn btn-line">Projetos</a>
-          <button type="button" className="btn btn-solid" {...lead("Topo da página")}>Solicitar proposta</button>
+          <a className="btn btn-solid" {...contact("Topo da página")}>Solicitar proposta</a>
         </div>
         <div className="trust">
           <div className="trust-faces">
@@ -397,11 +402,11 @@ export function Projects() {
           )}
 
           <article className="work work-next" data-card>
-            <button type="button" className="work-frame" data-cursor="Vamos conversar" {...lead("Projetos")}>
+            <a className="work-frame" data-cursor="Vamos conversar" {...contact("Projetos")}>
               <span className="work-next-hex" aria-hidden="true" />
               <span className="work-next-text">O próximo pode ser <em>o seu.</em></span>
               <span className="btn btn-solid">Solicitar proposta</span>
-            </button>
+            </a>
             {/* An empty meta row keeps the frame aligned with the project cards */}
             <div className="work-meta" aria-hidden="true" />
           </article>
@@ -588,7 +593,7 @@ export function About() {
             </li>
           )}
           <li className="clients-you">
-            <button type="button" {...lead("Clientes")}>+ Seu negócio aqui</button>
+            <a {...contact("Clientes")}>+ Seu negócio aqui</a>
           </li>
         </ul>
       </div>
@@ -642,12 +647,11 @@ export function Plans() {
                 </p>
               </div>
 
-              <button
-                type="button"
+              <a
                 className={`btn ${plan.featured ? "btn-solid" : "btn-line"} plan-cta`}
-                {...lead(`Plano ${plan.name}`, `Quero uma proposta de ${plan.name}.`)}>
+                {...contact(`Plano ${plan.name}`, `Quero uma proposta de ${plan.name}.`)}>
                 {plan.cta}
-              </button>
+              </a>
               <p className="plan-note">{plan.note}</p>
 
               <div className="plan-includes">
@@ -679,9 +683,9 @@ export function FAQ() {
           <p className="lead">
             Dúvidas que aparecem antes da gente começar. Se a sua não está aqui, manda no WhatsApp.
           </p>
-          <button type="button" className="btn btn-line" {...lead("Dúvidas", "Tenho uma dúvida sobre o meu site.")}>
+          <a className="btn btn-line" {...contact("Dúvidas", "Tenho uma dúvida sobre o meu site.")}>
             Tirar dúvida no WhatsApp
-          </button>
+          </a>
         </div>
         <div className="faq-list">
           {FAQS.map((item, i) =>
@@ -746,10 +750,10 @@ export function Finale() {
           <p>
             Me conta sobre o seu negócio e o que você precisa. Te respondo com escopo, prazo e valor, direto no WhatsApp.
           </p>
-          <button type="button" className="btn btn-solid" {...lead("Fim da página")}>
+          <a className="btn btn-solid" {...contact("Fim da página")}>
             <Icon name="whatsapp" />
             Falar com Giovanne no WhatsApp
-          </button>
+          </a>
           <small>Resposta em até 2 horas em horário comercial.</small>
         </div>
         <Blades />
